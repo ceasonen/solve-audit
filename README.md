@@ -14,7 +14,7 @@
 <sup>3</sup>University of Illinois Urbana-Champaign (UIUC)
 
 [![Project Page](https://img.shields.io/badge/Project_Page-alexchenc10.tech%2Fsolve--audit-214b6e?style=flat-square)](https://alexchenc10.tech/solve-audit/)
-[![Paper PDF](https://img.shields.io/badge/Paper-Preprint_PDF-c25236?style=flat-square)](https://alexchenc10.tech/solve-audit/assets/paper.pdf)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.26149-b31b1b?style=flat-square)](https://arxiv.org/abs/2612.26149)
 [![License: MIT](https://img.shields.io/badge/License-MIT-256f73?style=flat-square)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](#quick-start)
 
@@ -89,12 +89,14 @@ python3 -m pytest tests/
 ## Citation
 
 ```bibtex
-@article{chen2026solveaudit,
-  title   = {Which Fields Need a Solve? Auditing Confidence Scores for Neural Operators},
-  author  = {Chen, Cheng and Xu, Yi and Lei, Wenzhuo and Cao, Mufan and Wu, Weidong and Cao, Zhiyuan},
-  journal = {Preprint},
-  year    = {2026},
-  url     = {https://alexchenc10.tech/solve-audit/}
+@misc{chen2026fieldsneedsolveauditing,
+      title={Which Fields Need a Solve? Auditing Confidence Scores for Neural Operators}, 
+      author={Cheng Chen and Yi Xu and Wenzhuo Lei and Mufan Cao and Weidong Wu and Zhiyuan Cao},
+      year={2026},
+      eprint={2612.26149},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2612.26149}, 
 }
 ```
 
