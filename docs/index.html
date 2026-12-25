@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which Fields Need a Solve? — Auditing Confidence Scores for Neural Operators</title>
+  <meta name="description" content="Paired auditing of confidence scores, physical observables, covariance projection, and cost-aware solver allocation for neural operators.">
+  <meta name="keywords" content="neural operators, scientific machine learning, uncertainty quantification, selective prediction, PDE verification, Darcy flow, phase field, dielectric scattering">
+
+  <!-- Google Scholar metadata (venue-neutral preprint) -->
+  <meta name="citation_title" content="Which Fields Need a Solve? Auditing Confidence Scores for Neural Operators">
+  <meta name="citation_author" content="Chen, Cheng">
+  <meta name="citation_author" content="Xu, Yi">
+  <meta name="citation_author" content="Lei, Wenzhuo">
+  <meta name="citation_author" content="Cao, Mufan">
+  <meta name="citation_author" content="Wu, Weidong">
+  <meta name="citation_author" content="Cao, Zhiyuan">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_pdf_url" content="https://alexchenc10.tech/solve-audit/assets/paper.pdf">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Which Fields Need a Solve? Auditing Confidence Scores for Neural Operators">
+  <meta property="og:description" content="Matching pressure risk leaves a discharge gap. Projecting dense covariance raises 64³ free-energy recovery from 13.17% to 25.55%. At 2 ms/arrival, residual screening drops below random.">
+  <meta property="og:url" content="https://alexchenc10.tech/solve-audit/">
+  <meta property="og:image" content="https://alexchenc10.tech/solve-audit/assets/og_preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Which Fields Need a Solve? — solve-audit">
+  <meta name="twitter:description" content="Paired auditing of confidence scores and solver allocation for neural operators.">
+  <meta name="twitter:image" content="https://alexchenc10.tech/solve-audit/assets/og_preview.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>solve-audit</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#findings">Findings</a>
+        <a href="#results">Results</a>
+        <a href="#gallery">Figures</a>
+        <a href="#code">Code</a>
+        <a href="#bibtex">Cite</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">Preprint &middot; Open Source Release</div>
+        <h1 class="title">Which Fields Need a Solve?<br><span>Auditing Confidence Scores for Neural Operators</span></h1>
+
+        <div class="authors">
+          <span><strong>Cheng Chen</strong><sup>1,*,&dagger;</sup></span>
+          <span><strong>Yi Xu</strong><sup>1,2,*</sup></span>
+          <span><strong>Wenzhuo Lei</strong><sup>1</sup></span>
+          <span><strong>Mufan Cao</strong><sup>1</sup></span>
+          <span><strong>Weidong Wu</strong><sup>1</sup></span>
+          <span><strong>Zhiyuan Cao</strong><sup>3</sup></span>
+        </div>
+
+        <div class="affiliations">
+          <span><sup>1</sup>Tongji University (TJU)</span>
+          <span><sup>2</sup>Zhejiang University (ZJU)</span>
+          <span><sup>3</sup>University of Illinois Urbana-Champaign (UIUC)</span>
+        </div>
+
+        <p class="author-notes">
+          <sup>*</sup>Equal contribution &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Corresponding author:
+          <a href="mailto:chenceason10@gmail.com">chenceason10@gmail.com</a>
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="assets/paper.pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Paper (PDF)
+          </a>
+          <a class="btn btn-dark" href="https://github.com/ceasonen/solve-audit" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub Code
+          </a>
+          <a class="btn btn-light" href="#code">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Quickstart
+          </a>
+          <a class="btn btn-light" href="#bibtex">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
+            BibTeX
+          </a>
+        </div>
+
+        <!-- Teaser Figure -->
+        <figure class="teaser-card">
+          <button class="zoom-trigger" data-full="assets/teaser_outlet.png" data-caption="The exchanged fields have similar pressure errors (0.962% vs. 0.961%) but sharply different eastern outlet discharge errors (3.40% vs. 2.13%). Each row averages 5,477 model–field pairs across 20,000 new Darcy fields.">
+            <img src="assets/teaser_outlet.png" alt="Teaser showing two policies with matched pressure errors but diverging eastern outlet discharge errors across 20,000 Darcy fields">
+          </button>
+          <figcaption>
+            <strong>The exchanged fields have similar pressure errors but different discharge errors.</strong>
+            Each row averages 5,477 model&ndash;field pairs across 20,000 fresh Darcy test fields. Outlet profiles show absolute contributions to relative discharge error (%) along the eastern edge; dashed traces show the opposite group. Click any figure to zoom.
+          </figcaption>
+        </figure>
+
+        <!-- Impact KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value">45.6%</div>
+            <div class="kpi-label">Solver slots exchanged at matched pressure risk on 20k Darcy fields</div>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-value">13.17% &rarr; 25.55%</div>
+            <div class="kpi-label">64&sup3; free-energy loss recovered via dense observable projection</div>
+          </div>
+          <div class="kpi-card kpi-coral">
+            <div class="kpi-value">1.37% <small>vs</small> 4.32%</div>
+            <div class="kpi-label">Residual screening vs. random selection at 2 ms/arrival</div>
+          </div>
+          <div class="kpi-card kpi-teal">
+            <div class="kpi-value">9.36%</div>
+            <div class="kpi-label">Loss recovered by learned recoverable-error routing at 2 ms</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section id="abstract" class="section section-tinted">
+      <div class="container narrow">
+        <h2 class="section-title">Abstract</h2>
+        <p class="abstract-text">
+          Which neural operator predictions should a solver check? We introduce a paired auditing framework that compares verification policies on fixed predictions across physical observables, representations, and solver budgets. Selecting two policies for matched pressure risk and different discharge errors on 20,000 new Darcy fields, they exchange <strong>45.6%</strong> of their solver slots and leave mean discharge errors of <strong>2.62%</strong> and <strong>2.77%</strong>. At a 20% quota, equation defects recover the most field error on average in all four tasks, yet lead on only one of four physical observables. On 64&sup3; phase fields, propagating a dense covariance through free energy raises the share of free-energy loss recovered from <strong>13.17%</strong> to <strong>25.55%</strong> at the same 100 checks. Partial solves introduce a second reversal: in a dielectric scattering replay at a mean cost of 2 ms per arrival, residual screening recovers <strong>1.37%</strong> of field loss, below random selection at <strong>4.32%</strong>, while a policy trained to predict recoverable error reaches <strong>9.36%</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Key Findings -->
+    <section id="findings" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Core Findings</h2>
+          <p class="section-sub">A single paired protocol exposes three failure modes of na&iuml;ve surrogate verification.</p>
+        </div>
+
+        <div class="finding-grid">
+          <article class="finding-card">
+            <span class="finding-num">01</span>
+            <h3>Matched aggregate risk hides queue turnover</h3>
+            <p>
+              Changing a representation's scoring basis leaves every forecast unchanged yet alters which fields cross the verification cutoff. On 20,000 Darcy fields, two pressure-matched policies exchange <strong>45.6%</strong> of solver slots and diverge by <strong>0.144 pp</strong> on outlet discharge—yielding a <strong>19.4%</strong> relative discharge gain at equal CPU time.
+            </p>
+          </article>
+
+          <article class="finding-card">
+            <span class="finding-num">02</span>
+            <h3>The best confidence score flips with the target</h3>
+            <p>
+              Across Darcy, dielectric pulse, vorticity, and 3D phase-field tasks, equation defects lead field loss in all four tasks but lead on only one of four physical observables. Propagating <em>dense</em> linearized covariance through free energy nearly doubles recovery on 64&sup3; phase fields, whereas <em>diagonal</em> precision reverses the sign.
+            </p>
+          </article>
+
+          <article class="finding-card">
+            <span class="finding-num">03</span>
+            <h3>Large residuals can waste partial-solve budgets</h3>
+            <p>
+              Under mixed-contrast dielectric arrivals at 2 ms/arrival, residual screening sends four in five calls to the hardest contrast band where repairs are slowest and recover least—falling below random checks (<strong>1.37%</strong> vs. <strong>4.32%</strong>). Predicting recoverable error restores <strong>9.36%</strong> loss recovered.
+            </p>
+          </article>
+        </div>
+
+        <figure class="wide-figure">
+          <button class="zoom-trigger" data-full="assets/protocol.png" data-caption="Paired verification protocol under a wall-clock deadline: specify the physical loss, assign work within budget, and measure the fraction of initial loss removed.">
+            <img src="assets/protocol.png" loading="lazy" alt="Diagram of the three-step paired verification protocol: specify the loss, assign the work, measure the gain">
+          </button>
+          <figcaption>
+            <strong>Paired verification protocol.</strong> Each strip represents 100 Darcy cases in groups of five. At a 300 ms deadline, input roughness completes fewer solves than arrival order yet removes more pressure loss (61.4% vs. 56.5%).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Interactive Results Explorer -->
+    <section id="results" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Interactive Results</h2>
+          <p class="section-sub">Switch between the four flagship experiments from the paper.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Experiment results">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="outlet">Outlet Exchange</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="dispatch">Multi-Loss Dispatch</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="phase">3D Phase Projection</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="stream">Mixed-Contrast Stream</button>
+        </div>
+
+        <!-- Tab 1: Outlet -->
+        <div class="tab-panel active" id="tab-outlet" role="tabpanel">
+          <div class="panel-header">
+            <h3>Pressure screening vs. eastern outlet discharge (20,000 new Darcy fields)</h3>
+            <p>Mean over three frozen FNOs. First four metrics use 4,000 solves per model; gain and regret use measured solve costs under a shared 7.3245 s cap. Bold marks the better mean.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Policy</th>
+                  <th>Pressure R</th>
+                  <th>Discharge (%)</th>
+                  <th>Misses (%)</th>
+                  <th>Tail left (%)</th>
+                  <th>Discharge gain (pp)</th>
+                  <th>Regret (pp)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td><strong>A</strong></td>
+                  <td><strong>.97401</strong></td>
+                  <td><strong>2.624</strong></td>
+                  <td><strong>65.97</strong></td>
+                  <td><strong>64.36</strong></td>
+                  <td><strong>.712</strong></td>
+                  <td><strong>.539</strong></td>
+                </tr>
+                <tr>
+                  <td>B</td>
+                  <td>.97417</td>
+                  <td>2.768</td>
+                  <td>66.91</td>
+                  <td>65.63</td>
+                  <td>.596</td>
+                  <td>.655</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note">
+            Paired 97.5% intervals give <code>R_B - R_A &isin; [-0.00174, 0.00191]</code> (within the planned &plusmn;0.005 equivalence margin) while discharge gap is <code>0.144 pp [0.132, 0.157]</code> in favor of A.
+          </p>
+        </div>
+
+        <!-- Tab 2: Dispatch -->
+        <div class="tab-panel" id="tab-dispatch" role="tabpanel">
+          <div class="panel-header">
+            <h3>Loss removed (%) at a fixed 20% quota across four PDE tasks</h3>
+            <p>Each adjacent column scores the <em>exact same</em> verification queue on field loss (<em>F</em>) vs. a physical observable. Averaged over three fits; random checks recover 20% in expectation.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Score</th>
+                  <th>Darcy F</th>
+                  <th>Discharge</th>
+                  <th>Pulse F</th>
+                  <th>Intensity</th>
+                  <th>Vorticity F</th>
+                  <th>Kinetic E.</th>
+                  <th>Phase F</th>
+                  <th>Free E.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>LUNO</td><td>22.01</td><td>20.73</td><td>20.00</td><td><strong>25.37</strong></td><td>22.89</td><td>19.25</td><td>19.72</td><td>20.31</td></tr>
+                <tr><td>Diagonal</td><td>22.00</td><td>20.85</td><td>19.78</td><td>24.93</td><td>22.44</td><td>18.98</td><td>19.81</td><td>20.19</td></tr>
+                <tr><td>KFAC</td><td>22.31</td><td>20.55</td><td>26.23</td><td>25.00</td><td>28.99</td><td><strong>22.10</strong></td><td>20.09</td><td>21.17</td></tr>
+                <tr><td>SNGP</td><td>22.07</td><td>22.29</td><td>25.87</td><td>24.16</td><td>29.15</td><td>21.62</td><td>19.96</td><td>20.84</td></tr>
+                <tr><td>MC dropout</td><td>22.42</td><td>20.47</td><td>18.41</td><td>18.74</td><td>25.62</td><td>21.22</td><td>20.06</td><td>20.35</td></tr>
+                <tr><td>Ensemble</td><td>22.49</td><td>20.13</td><td>27.27</td><td>23.74</td><td>28.47</td><td>21.56</td><td>19.87</td><td><strong>21.30</strong></td></tr>
+                <tr><td>Output roughness</td><td>21.58</td><td>22.15</td><td>18.12</td><td>17.81</td><td>15.25</td><td>18.72</td><td>20.59</td><td>19.58</td></tr>
+                <tr class="highlight-row"><td><strong>Physical defect</strong></td><td><strong>24.01</strong></td><td><strong>25.11</strong></td><td><strong>27.84</strong></td><td>23.93</td><td><strong>30.51</strong></td><td>21.45</td><td><strong>20.69</strong></td><td>21.20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note">
+            Reproduce this exact table locally with <code>src/multi_loss_dispatch.py</code>.
+          </p>
+        </div>
+
+        <!-- Tab 3: Phase Projection -->
+        <div class="tab-panel" id="tab-phase" role="tabpanel">
+          <div class="panel-header">
+            <h3>Observable-projected covariance on 3D Allen&ndash;Cahn phase fields</h3>
+            <p>Frozen 32&sup3; models evaluated on fresh 32&sup3; and 64&sup3; test inputs. Comparing field variance vs. free-energy variance <code>s_Q(u) = a&top; C a / Q(u)&sup2;</code>.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Uncertainty approximation</th>
+                  <th>32&sup3; Field score</th>
+                  <th>32&sup3; Target score</th>
+                  <th>64&sup3; Field score</th>
+                  <th>64&sup3; Target score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td><strong>Dense precision</strong></td>
+                  <td>14.68%</td>
+                  <td><strong>26.19%</strong></td>
+                  <td>13.17%</td>
+                  <td><strong>25.55%</strong></td>
+                </tr>
+                <tr>
+                  <td>Diagonal precision</td>
+                  <td>20.79%</td>
+                  <td>12.93%</td>
+                  <td>21.59%</td>
+                  <td>11.49%</td>
+                </tr>
+                <tr>
+                  <td>Second GPU &middot; Dense</td>
+                  <td>&mdash;</td>
+                  <td>&mdash;</td>
+                  <td>14.92%</td>
+                  <td><strong>23.87%</strong></td>
+                </tr>
+                <tr>
+                  <td>Second GPU &middot; Diagonal</td>
+                  <td>&mdash;</td>
+                  <td>&mdash;</td>
+                  <td>21.81%</td>
+                  <td>14.47%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note">
+            Target projection helps substantially <em>only</em> when cross-parameter covariance is preserved; discarding off-diagonal precision flips the sign at both resolutions and across GPUs.
+          </p>
+        </div>
+
+        <!-- Tab 4: Stream -->
+        <div class="tab-panel" id="tab-stream" role="tabpanel">
+          <div class="panel-header">
+            <h3>Mixed dielectric arrivals with cached solver setup</h3>
+            <p>Loss removed (%) at matched mean cost per arrival (0.5 ms, 2 ms) and under a fixed 2 ms refill across 12 fresh batches &times; 24 permutations. Dash marks unreachable spend.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Policy</th>
+                  <th>Matched 0.5 ms</th>
+                  <th>Matched 2 ms</th>
+                  <th>2 ms refill: actual ms</th>
+                  <th>2 ms refill: Gain (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Random</td><td>1.08</td><td>4.32</td><td>1.590</td><td>3.76</td></tr>
+                <tr><td>Residual</td><td>0.15</td><td>1.37</td><td>1.749</td><td>1.19</td></tr>
+                <tr><td>Arrival order</td><td>0.27</td><td>5.17</td><td>1.779</td><td>4.93</td></tr>
+                <tr><td>Initial error</td><td>0.06</td><td>0.96</td><td>1.765</td><td>0.82</td></tr>
+                <tr><td>Contrast group</td><td><strong>3.62</strong></td><td>&mdash;</td><td>0.566</td><td>5.06</td></tr>
+                <tr class="highlight-row"><td><strong>Predicted gain</strong></td><td>0.98</td><td><strong>9.36</strong></td><td>1.672</td><td><strong>8.24</strong></td></tr>
+                <tr><td>Gain / time</td><td>2.39</td><td>&mdash;</td><td>0.646</td><td>5.55</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note">
+            At 2 ms matched spend, residual screening falls <strong>2.95 pp</strong> below random selection, whereas predicted recoverable error beats random by <strong>+5.05 pp [4.75, 5.35]</strong> across held-out batches.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Gallery -->
+    <section id="gallery" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Visual Gallery</h2>
+          <p class="section-sub">Key diagnostic figures across representation shifts, physical targets, and solver budgets. Click any image to enlarge.</p>
+        </div>
+
+        <figure class="gallery-wide">
+          <button class="zoom-trigger" data-full="assets/target_reversal.png" data-caption="The preferred score changes with the physical target. At step 8 on 64² vorticity, the equation defect beats ensemble spread on field loss (+1.22 pp) but trails on kinetic energy (-1.91 pp) and enstrophy (-3.00 pp).">
+            <img src="assets/target_reversal.png" loading="lazy" alt="Heatmap and confidence intervals showing target reversal between equation defect and ensemble spread">
+          </button>
+          <figcaption>
+            <strong>The preferred score changes with the physical target.</strong> Cells show gain difference (pp); dots mark pointwise 95% intervals excluding zero from 4,000 paired resamples.
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-wide">
+          <button class="zoom-trigger" data-full="assets/physics_closure.png" data-caption="Physical checks depend on the target and budget: (A) weak-contrast hidden scattered error (15.4× total error), (B) rolling admission cap under contrast drift, and (C) phase vs. amplitude error decomposition in Maxwell forecasts.">
+            <img src="assets/physics_closure.png" loading="lazy" alt="Three-panel plot covering hidden scattered error, rolling admission cap under drift, and Maxwell phase error correlations">
+          </button>
+          <figcaption>
+            <strong>Physical checks depend on the target and budget.</strong> Weak-contrast total error hides 15.4&times; larger scattered error (A); rolling caps stabilize coverage across drift (B); Maxwell errors split into phase and amplitude (C).
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-wide">
+          <button class="zoom-trigger" data-full="assets/utility_clock.png" data-caption="Regret at matched CPU budgets for sparse LU and eight GMRES steps, comparing native, rotated, residual, and cached-defect policies against the retrospective oracle.">
+            <img src="assets/utility_clock.png" loading="lazy" alt="Matched CPU budget regret heatmaps comparing sparse LU and GMRES with ILU setup">
+          </button>
+          <figcaption>
+            <strong>Regret at matched CPU budgets.</strong> Darker cells indicate larger gaps to the retrospective optimal subset; diamonds mark the lowest regret at each cap.
+          </figcaption>
+        </figure>
+
+        <div class="gallery-grid-3">
+          <figure class="gallery-card">
+            <button class="zoom-trigger" data-full="assets/audit_comparison.png" data-caption="Rank maps showing which fields cross the verification cutoff under representation rotation across EM (21.4%), Source (20.7%), Weak (5.2%), and Darcy (3.1%).">
+              <img src="assets/audit_comparison.png" loading="lazy" alt="2D rank exchange maps across EM, Source, Weak, and Darcy tasks">
+            </button>
+            <figcaption><strong>Which fields cross the cutoff?</strong> Orange regions mark decisions reversed by coordinate rotation.</figcaption>
+          </figure>
+
+          <figure class="gallery-card">
+            <button class="zoom-trigger" data-full="assets/screening_disagreement.png" data-caption="Adding threshold entropy to an input-descriptor ridge baseline changes 0.24% of EM decisions and 7.00% of Darcy decisions with no clear gain on either endpoint.">
+              <img src="assets/screening_disagreement.png" loading="lazy" alt="Disagreement and retained risk delta when adding entropy to ridge regression across label budgets">
+            </button>
+            <figcaption><strong>Does a cheap score add information?</strong> Incremental disagreement and &Delta;R across label budgets.</figcaption>
+          </figure>
+
+          <figure class="gallery-card">
+            <button class="zoom-trigger" data-full="assets/verification_cost.png" data-caption="Full-contrast dielectric verification: (A) reference, Green, and refined fields; (B) median solve time with setup; (C) retained/full error after zero-start corrections.">
+              <img src="assets/verification_cost.png" loading="lazy" alt="Full-contrast field comparison, CPU factorization timing, and retained error curve">
+            </button>
+            <figcaption><strong>Full-contrast verification cost.</strong> Preconditioner setup time and error reduction after Krylov steps.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Code Quickstart -->
+    <section id="code" class="section section-tinted">
+      <div class="container narrow">
+        <div class="section-head">
+          <h2 class="section-title">Open-Source Code</h2>
+          <p class="section-sub">Minimal, venue-neutral reference implementations plus a zero-dependency NumPy demo.</p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span>Quickstart</span>
+            <button class="copy-btn" data-copy-target="cmd-block">Copy</button>
+          </div>
+          <pre><code id="cmd-block">git clone https://github.com/ceasonen/solve-audit.git
+cd solve-audit
+pip install -r requirements.txt
+
+# Zero-GPU NumPy demo of exchange identity &amp; budget reversal
+python3 examples/quickstart_demo.py
+
+# Unit checks
+python3 -m pytest tests/</code></pre>
+        </div>
+
+        <div class="module-list">
+          <div class="module-item">
+            <code>src/outlet_exchange_audit.py</code>
+            <span>Matched pressure-risk vs. outlet discharge audit &amp; exchange-set decomposition</span>
+          </div>
+          <div class="module-item">
+            <code>src/multi_loss_dispatch.py</code>
+            <span>Fixed-quota comparison across eight confidence scores and physical observables</span>
+          </div>
+          <div class="module-item">
+            <code>src/phase3d_covariance_projection.py</code>
+            <span>All-parameter linearized covariance projection on 3D Allen&ndash;Cahn phase fields</span>
+          </div>
+          <div class="module-item">
+            <code>src/cost_aware_replay.py</code>
+            <span>Budgeted, deadline, and mixed-contrast streaming replay vs. retrospective oracle</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX -->
+    <section id="bibtex" class="section">
+      <div class="container narrow">
+        <div class="section-head">
+          <h2 class="section-title">Citation</h2>
+          <p class="section-sub">If you find this benchmark or codebase useful, please cite our preprint.</p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <span>BibTeX</span>
+            <button class="copy-btn" data-copy-target="bib-block">Copy</button>
+          </div>
+          <pre><code id="bib-block">@article{chen2026solveaudit,
+  title   = {Which Fields Need a Solve? Auditing Confidence Scores for Neural Operators},
+  author  = {Chen, Cheng and Xu, Yi and Lei, Wenzhuo and Cao, Mufan and Wu, Weidong and Cao, Zhiyuan},
+  journal = {Preprint},
+  year    = {2026},
+  url     = {https://alexchenc10.tech/solve-audit/}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>solve-audit</strong> &middot; Released under the
+        <a href="https://github.com/ceasonen/solve-audit/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.
+      </p>
+      <p>
+        Hosted at <a href="https://alexchenc10.tech/solve-audit/">alexchenc10.tech/solve-audit</a>
+        &middot;
+        <a href="https://alexchenc10.tech/" target="_blank" rel="noopener">Author Homepage</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close enlarged figure">&times;</button>
+    <figure class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
